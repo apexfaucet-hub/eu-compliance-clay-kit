@@ -1,0 +1,58 @@
+{
+  "name": "APEX EU Abmahnung-Shield to Headless GDPR Witness",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "eu-domain-audit", "responseMode": "lastNode" },
+      "id": "webhook-1",
+      "name": "Webhook Input",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://apexfaucet.xyz/api/x402/eu-lead-signal?domain={{encodeURIComponent($json.body.domain)}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "=Bearer {{$env.APEX_API_KEY}}" }]
+        }
+      },
+      "id": "http-lead",
+      "name": "EU Lead Signal ($0.05)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [{ "value1": "={{$json.abmahnungRiskScore}}", "operation": "largerEqual", "value2": 50 }]
+        }
+      },
+      "id": "if-risk",
+      "name": "IF Risk >= 50",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://apexfaucet.xyz/api/x402/gdpr-cookie-witness?url=https://{{encodeURIComponent($json.domain)}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "Authorization", "value": "=Bearer {{$env.APEX_API_KEY}}" }]
+        }
+      },
+      "id": "http-gdpr",
+      "name": "GDPR Cookie Witness ($0.12)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 220]
+    }
+  ],
+  "connections": {
+    "Webhook Input": { "main": [[{ "node": "EU Lead Signal ($0.05)", "type": "main", "index": 0 }]] },
+    "EU Lead Signal ($0.05)": { "main": [[{ "node": "IF Risk >= 50", "type": "main", "index": 0 }]] },
+    "IF Risk >= 50": { "main": [[{ "node": "GDPR Cookie Witness ($0.12)", "type": "main", "index": 0 }], []] }
+  }
+}

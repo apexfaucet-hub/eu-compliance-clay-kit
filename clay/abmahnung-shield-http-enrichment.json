@@ -1,0 +1,23 @@
+{
+  "name": "APEX EU Abmahnung-Shield & DMARC Enrichment ($0.05)",
+  "method": "GET",
+  "endpoint": "https://apexfaucet.xyz/api/x402/eu-lead-signal",
+  "queryParams": {
+    "domain": "{{domain}}"
+  },
+  "headers": {
+    "Authorization": "Bearer {{APEX_API_KEY}}"
+  },
+  "outputMappings": {
+    "risk_score": "$.abmahnungRiskScore",
+    "grade": "$.grade",
+    "google_fonts_external": "$.checks.externalGoogleFonts",
+    "cmp_detected": "$.checks.cmpDetected",
+    "impressum_found": "$.checks.impressumLinkFound",
+    "dmarc_policy": "$.emailAuth.dmarcPolicy",
+    "spf_present": "$.emailAuth.spfPresent",
+    "clay_hook_de": "$.clayOutreachHook.de",
+    "clay_hook_en": "$.clayOutreachHook.en",
+    "evidence_sha256": "$.evidenceSha256"
+  }
+}
